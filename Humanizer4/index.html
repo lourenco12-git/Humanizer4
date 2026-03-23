@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="HumanAI — Transforme textos gerados por IA em escrita genuinamente humana. Rápido, preciso e gratuito."/>
+  <title>HumanAI — Humanizador de Textos com IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <style>
+  /* ═══════════════════════════════════════
+     RESET & TOKENS
+  ═══════════════════════════════════════ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:         #0c0c0f;
+    --surface:    #13131a;
+    --surface2:   #1a1a24;
+    --surface3:   #22222f;
+    --border:     rgba(255,255,255,0.07);
+    --border-acc: rgba(255,200,80,0.3);
+    --gold:       #f5c842;
+    --gold-dim:   #b8922a;
+    --gold-glow:  rgba(245,200,66,0.15);
+    --teal:       #3ecfcf;
+    --teal-dim:   rgba(62,207,207,0.12);
+    --red:        #ff5c5c;
+    --text:       #e8e4d9;
+    --text-dim:   #8a8578;
+    --text-muted: #504d46;
+    --r-sm: 6px;
+    --r:    12px;
+    --r-lg: 20px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+
+  /* ═══════════════════════════════════════
+     BACKGROUND EFFECTS
+  ═══════════════════════════════════════ */
+  .bg-orbs {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.35;
+    animation: drift 20s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, #1a0f00, transparent); top: -200px; left: -200px; animation-delay: 0s; }
+  .orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, #001a1a, transparent); bottom: -150px; right: -150px; animation-delay: -7s; }
+  .orb-3 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(245,200,66,0.08), transparent); top: 40%; left: 50%; transform: translate(-50%,-50%); animation-delay: -14s; }
+
+  @keyframes drift {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(40px, 30px) scale(1.1); }
+  }
+
+  /* Grain texture */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.035'/%3E%3C/svg%3E");
+    opacity: 0.6;
+  }
+
+  /* ═══════════════════════════════════════
+     LAYOUT WRAPPER
+  ═══════════════════════════════════════ */
+  .site { position: relative; z-index: 2; }
+
+  /* ═══════════════════════════════════════
+     NAV
+  ═══════════════════════════════════════ */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.4rem 3rem;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    background: rgba(12,12,15,0.7);
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 900;
+    color: var(--text); letter-spacing: -1px;
+    display: flex; align-items: baseline; gap: 2px;
+  }
+  .nav-logo .accent { color: var(--gold); font-style: italic; }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-dim); text-decoration: none;
+    font-size: 0.82rem; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  .nav-cta {
+    background: var(--gold); color: #0c0c0f;
+    padding: 0.55rem 1.3rem; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 700;
+    text-decoration: none; letter-spacing: 0.05em;
+    transition: box-shadow 0.2s, transform 0.15s;
+  }
+  .nav-cta:hover { box-shadow: 0 0 24px rgba(245,200,66,0.4); transform: translateY(-1px); }
+
+  .nav-mobile-toggle { display: none; cursor: pointer; color: var(--text); }
+
+  /* ═══════════════════════════════════════
+     HERO
+  ═══════════════════════════════════════ */
+  .hero {
+    max-width: 1100px; margin: 0 auto;
+    padding: 7rem 2rem 5rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+  }
+
+  .hero-left { animation: slideUp 0.8s ease both; }
+  .hero-right { animation: slideUp 0.8s ease 0.15s both; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--gold-glow); border: 1px solid var(--border-acc);
+    color: var(--gold); padding: 0.35rem 0.9rem; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 1.8rem;
+  }
+  .hero-tag .dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1; transform:scale(1);} 50%{opacity:0.5; transform:scale(0.7);} }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-weight: 900; line-height: 1.05;
+    letter-spacing: -1.5px; margin-bottom: 1.5rem;
+  }
+  .hero h1 .line-italic { display: block; font-style: italic; color: var(--gold); }
+  .hero h1 .line-dim    { display: block; color: var(--text-dim); }
+
+  .hero-desc {
+    font-size: 1.02rem; line-height: 1.75;
+    color: var(--text-dim); font-weight: 400;
+    max-width: 420px; margin-bottom: 2.5rem;
+  }
+
+  .hero-actions { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
+
+  .btn-hero {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.9rem 2rem; border-radius: 999px;
+    font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; border: none; text-decoration: none;
+    transition: all 0.2s; letter-spacing: 0.04em;
+  }
+  .btn-hero-primary {
+    background: var(--gold); color: #0c0c0f;
+    box-shadow: 0 4px 30px rgba(245,200,66,0.3);
+  }
+  .btn-hero-primary:hover { box-shadow: 0 8px 40px rgba(245,200,66,0.5); transform: translateY(-2px); }
+
+  .btn-hero-ghost {
+    background: transparent; color: var(--text-dim);
+    border: 1px solid var(--border); font-weight: 500;
+  }
+  .btn-hero-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Hero stats */
+  .hero-stats {
+    display: flex; gap: 2rem; margin-top: 3rem;
+    padding-top: 2rem; border-top: 1px solid var(--border);
+  }
+  .hstat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 700; color: var(--gold);
+  }
+  .hstat-lbl { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.2rem; }
+
+  /* Hero visual */
+  .hero-visual {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03);
+  }
+
+  .hv-top {
+    background: var(--surface2);
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .hv-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .hv-dot:nth-child(1) { background: #ff5f57; }
+  .hv-dot:nth-child(2) { background: #febc2e; }
+  .hv-dot:nth-child(3) { background: #28c840; }
+  .hv-title { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-left: auto; }
+
+  .hv-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+
+  .hv-block {
+    padding: 1rem;
+    border-radius: var(--r-sm);
+    font-size: 0.8rem; line-height: 1.65;
+  }
+  .hv-block-ai {
+    background: rgba(255,92,92,0.06);
+    border: 1px solid rgba(255,92,92,0.15);
+    color: #ccc;
+  }
+  .hv-block-human {
+    background: rgba(62,207,207,0.06);
+    border: 1px solid rgba(62,207,207,0.2);
+    color: var(--text);
+  }
+
+  .hv-label {
+    font-size: 0.6rem; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .hv-label-ai    { color: #ff5c5c; }
+  .hv-label-human { color: var(--teal); }
+
+  .hv-arrow {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gold); font-size: 1.2rem;
+  }
+
+  /* ═══════════════════════════════════════
+     SECTION TITLES
+  ═══════════════════════════════════════ */
+  .section-label {
+    font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700; line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+  .section-sub {
+    color: var(--text-dim); font-size: 0.95rem;
+    line-height: 1.7; max-width: 500px; margin-top: 1rem;
+  }
+
+  /* ═══════════════════════════════════════
+     API KEY SECTION
+  ═══════════════════════════════════════ */
+  .apikey-section {
+    max-width: 900px; margin: 0 auto 2rem;
+    padding: 0 2rem;
+    animation: slideUp 0.8s ease 0.3s both;
+  }
+
+  .apikey-card {
+    background: var(--surface);
+    border: 1px solid var(--border-acc);
+    border-radius: var(--r);
+    padding: 1.2rem 1.6rem;
+    display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap;
+  }
+
+  .apikey-icon {
+    width: 38px; height: 38px;
+    background: var(--gold-glow); border-radius: var(--r-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+
+  .apikey-info { flex: 1; min-width: 200px; }
+  .apikey-info strong { font-size: 0.9rem; display: block; margin-bottom: 0.15rem; }
+  .apikey-info small { font-size: 0.75rem; color: var(--text-muted); }
+
+  .apikey-input-wrap {
+    display: flex; gap: 0.6rem; flex: 2; min-width: 260px;
+  }
+
+  .input-key {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 0.65rem 1rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem; color: var(--text);
+    outline: none; transition: border-color 0.2s;
+  }
+  .input-key::placeholder { color: var(--text-muted); }
+  .input-key:focus { border-color: var(--gold); }
+
+  .btn-save-key {
+    background: var(--gold); color: #0c0c0f;
+    border: none; border-radius: var(--r-sm);
+    padding: 0.65rem 1.3rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.84rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-save-key:hover { background: #ffd24d; }
+
+  .key-saved {
+    font-size: 0.78rem; color: var(--teal);
+    display: none; align-items: center; gap: 0.4rem;
+  }
+  .key-saved.show { display: flex; }
+
+  /* ═══════════════════════════════════════
+     APP — MAIN TOOL
+  ═══════════════════════════════════════ */
+  .app-section {
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 2rem 6rem;
+    animation: slideUp 0.8s ease 0.4s both;
+  }
+
+  .app-header {
+    text-align: center; margin-bottom: 2.5rem;
+  }
+
+  /* Config strip */
+  .config-strip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r) var(--r) 0 0;
+    padding: 1.2rem 1.6rem;
+    display: flex; gap: 1.2rem; flex-wrap: wrap; align-items: center;
+  }
+
+  .cfg-group {
+    display: flex; flex-direction: column; gap: 0.35rem;
+    flex: 1; min-width: 155px;
+  }
+  .cfg-label {
+    font-size: 0.62rem; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .cfg-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 0.55rem 0.8rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.86rem; color: var(--text);
+    cursor: pointer; outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8578' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 0.7rem center;
+    padding-right: 2rem;
+  }
+  .cfg-select:focus { border-color: var(--gold); }
+  .cfg-select option { background: var(--surface2); }
+
+  /* Panels */
+  .panels-wrap {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--border); border-top: none;
+    background: var(--surface);
+  }
+
+  .panel {
+    padding: 1.4rem 1.6rem;
+    display: flex; flex-direction: column; gap: 0.8rem;
+  }
+  .panel + .panel { border-left: 1px solid var(--border); }
+
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-tag {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  .panel-tag-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .p-tag-in  .panel-tag-dot { background: var(--red); }
+  .p-tag-in  .panel-tag      { color: #ff8080; }
+  .p-tag-out .panel-tag-dot { background: var(--teal); }
+  .p-tag-out .panel-tag      { color: var(--teal); }
+
+  .panel-char { font-size: 0.68rem; color: var(--text-muted); }
+
+  .textarea {
+    width: 100%; flex: 1;
+    min-height: 300px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 1.1rem 1.2rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem; line-height: 1.8;
+    color: var(--text); resize: vertical;
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-glow); }
+  .textarea::placeholder { color: var(--text-muted); }
+  .textarea:read-only { cursor: default; }
+  .textarea:read-only:focus { border-color: var(--border); box-shadow: none; }
+
+  /* Action bar */
+  .action-bar {
+    background: var(--surface2);
+    border: 1px solid var(--border); border-top: none;
+    border-radius: 0 0 var(--r) var(--r);
+    padding: 1rem 1.6rem;
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.65rem 1.4rem; border-radius: 999px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.84rem; font-weight: 600;
+    cursor: pointer; border: none;
+    transition: all 0.2s; letter-spacing: 0.03em;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+  .btn-run {
+    background: var(--gold); color: #0c0c0f;
+    box-shadow: 0 4px 20px rgba(245,200,66,0.25);
+    min-width: 170px; justify-content: center;
+  }
+  .btn-run:hover { box-shadow: 0 6px 30px rgba(245,200,66,0.45); transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent; color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .btn-teal {
+    background: var(--teal-dim); color: var(--teal);
+    border: 1px solid rgba(62,207,207,0.25);
+  }
+  .btn-teal:hover { background: rgba(62,207,207,0.2); }
+
+  /* Stats */
+  .bar-stats {
+    margin-left: auto;
+    display: none; gap: 2rem; align-items: center;
+  }
+  .bar-stats.show { display: flex; }
+
+  .bstat { text-align: right; }
+  .bstat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; color: var(--gold);
+  }
+  .bstat-lbl { font-size: 0.6rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .humanized-badge {
+    display: none; align-items: center; gap: 0.4rem;
+    background: rgba(62,207,207,0.1); border: 1px solid rgba(62,207,207,0.25);
+    color: var(--teal); padding: 0.35rem 0.8rem; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .humanized-badge.show { display: inline-flex; }
+
+  /* Spinner */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(12,12,15,0.3);
+    border-top-color: #0c0c0f;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ═══════════════════════════════════════
+     FEATURES GRID
+  ═══════════════════════════════════════ */
+  .features-section {
+    padding: 5rem 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .features-inner {
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  .features-head {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 3rem; align-items: center; margin-bottom: 4rem;
+  }
+
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+  }
+
+  .feat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 1.6rem;
+    transition: border-color 0.3s, transform 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .feat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .feat-card:hover { border-color: var(--border-acc); transform: translateY(-3px); }
+  .feat-card:hover::before { opacity: 1; }
+
+  .feat-icon {
+    width: 44px; height: 44px;
+    background: var(--gold-glow); border-radius: var(--r-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: 1.1rem;
+  }
+
+  .feat-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;
+  }
+  .feat-card p { font-size: 0.82rem; color: var(--text-dim); line-height: 1.65; font-weight: 400; }
+
+  /* ═══════════════════════════════════════
+     HOW IT WORKS
+  ═══════════════════════════════════════ */
+  .how-section {
+    padding: 5rem 2rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .how-inner {
+    max-width: 1100px; margin: 0 auto;
+  }
+  .how-head { text-align: center; margin-bottom: 3.5rem; }
+
+  .steps {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem; position: relative;
+  }
+
+  .steps::before {
+    content: '';
+    position: absolute; top: 28px; left: calc(12.5% + 1rem); right: calc(12.5% + 1rem);
+    height: 1px; background: linear-gradient(90deg, var(--gold-dim), transparent, var(--gold-dim));
+    z-index: 0;
+  }
+
+  .step {
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; position: relative; z-index: 1;
+  }
+
+  .step-num {
+    width: 56px; height: 56px;
+    background: var(--bg); border: 2px solid var(--gold-dim);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 700; color: var(--gold);
+    margin-bottom: 1.2rem;
+  }
+
+  .step h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem;
+  }
+  .step p { font-size: 0.78rem; color: var(--text-dim); line-height: 1.6; }
+
+  /* ═══════════════════════════════════════
+     FAQ
+  ═══════════════════════════════════════ */
+  .faq-section { padding: 5rem 2rem; }
+  .faq-inner { max-width: 760px; margin: 0 auto; }
+  .faq-head { text-align: center; margin-bottom: 3rem; }
+
+  .faq-list { display: flex; flex-direction: column; gap: 1px; }
+
+  .faq-item {
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    overflow: hidden; margin-bottom: 0.6rem;
+    transition: border-color 0.2s;
+  }
+  .faq-item.open { border-color: var(--border-acc); }
+
+  .faq-q {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 1.4rem; cursor: pointer;
+    background: var(--surface);
+    font-size: 0.9rem; font-weight: 600;
+    transition: background 0.2s;
+    user-select: none;
+  }
+  .faq-q:hover { background: var(--surface2); }
+
+  .faq-arrow {
+    width: 22px; height: 22px; flex-shrink: 0;
+    border: 1px solid var(--border); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; transition: transform 0.3s, border-color 0.2s;
+    color: var(--text-dim);
+  }
+  .faq-item.open .faq-arrow { transform: rotate(180deg); border-color: var(--gold); color: var(--gold); }
+
+  .faq-a {
+    display: none;
+    padding: 1rem 1.4rem 1.2rem;
+    font-size: 0.86rem; color: var(--text-dim); line-height: 1.75;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  /* ═══════════════════════════════════════
+     FOOTER
+  ═══════════════════════════════════════ */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1.5rem;
+    background: var(--surface);
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 900; color: var(--text);
+  }
+  .footer-logo span { color: var(--gold); font-style: italic; }
+
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a {
+    font-size: 0.78rem; color: var(--text-muted); text-decoration: none;
+    transition: color 0.2s; letter-spacing: 0.05em;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-copy { font-size: 0.72rem; color: var(--text-muted); }
+
+  /* ═══════════════════════════════════════
+     TOAST
+  ═══════════════════════════════════════ */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.85rem 1.4rem;
+    border-radius: var(--r);
+    font-size: 0.86rem; font-weight: 500;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    transform: translateY(80px); opacity: 0;
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), opacity 0.3s;
+    pointer-events: none; max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.toast-success { border-color: rgba(62,207,207,0.3); }
+  .toast.toast-error   { border-color: rgba(255,92,92,0.3); }
+
+  /* ═══════════════════════════════════════
+     RESPONSIVE
+  ═══════════════════════════════════════ */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links, .nav-cta { display: none; }
+    .nav-mobile-toggle { display: block; }
+    .hero { grid-template-columns: 1fr; padding: 4rem 1.5rem 3rem; gap: 3rem; }
+    .hero-right { order: -1; }
+    .features-head { grid-template-columns: 1fr; gap: 2rem; }
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .steps { grid-template-columns: repeat(2, 1fr); }
+    .steps::before { display: none; }
+    .panels-wrap { grid-template-columns: 1fr; }
+    .panel + .panel { border-left: none; border-top: 1px solid var(--border); }
+    footer { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 2.4rem; }
+    .features-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .apikey-card { flex-direction: column; align-items: flex-start; }
+    .bar-stats { display: none !important; }
+  }
+  </style>
+</head>
+<body>
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="site">
+
+  <!-- ── NAV ── -->
+  <nav>
+    <div class="nav-logo">Human<span class="accent">AI</span></div>
+    <ul class="nav-links">
+      <li><a href="#ferramenta">Ferramenta</a></li>
+      <li><a href="#funcionalidades">Funcionalidades</a></li>
+      <li><a href="#como-funciona">Como Funciona</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a href="#ferramenta" class="nav-cta">Começar Grátis →</a>
+    <div class="nav-mobile-toggle" onclick="this.classList.toggle('open')">☰</div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero" id="home">
+    <div class="hero-left">
+      <div class="hero-tag"><span class="dot"></span> Powered by Claude AI</div>
+      <h1>
+        Textos que soam
+        <span class="line-italic">genuinamente</span>
+        <span class="line-dim">humanos.</span>
+      </h1>
+      <p class="hero-desc">
+        Cole qualquer texto gerado por IA e transforme-o em escrita autêntica, natural e impossível de distinguir do humano — em segundos.
+      </p>
+      <div class="hero-actions">
+        <a href="#ferramenta" class="btn-hero btn-hero-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Humanizar Agora
+        </a>
+        <a href="#como-funciona" class="btn-hero btn-hero-ghost">Ver como funciona</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hstat-val">6</div>
+          <div class="hstat-lbl">Tons disponíveis</div>
+        </div>
+        <div>
+          <div class="hstat-val">3</div>
+          <div class="hstat-lbl">Idiomas</div>
+        </div>
+        <div>
+          <div class="hstat-val">100%</div>
+          <div class="hstat-lbl">Privado</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-visual">
+        <div class="hv-top">
+          <div class="hv-dot"></div><div class="hv-dot"></div><div class="hv-dot"></div>
+          <div class="hv-title">Preview</div>
+        </div>
+        <div class="hv-body">
+          <div class="hv-block hv-block-ai">
+            <div class="hv-label hv-label-ai">
+              <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="5"/></svg>
+              Texto de IA
+            </div>
+            É imperativo ressaltar que, no âmbito das transformações digitais contemporâneas, a utilização de inteligência artificial se configura como um elemento de suma importância para o desenvolvimento organizacional.
+          </div>
+          <div class="hv-arrow">↓</div>
+          <div class="hv-block hv-block-human">
+            <div class="hv-label hv-label-human">
+              <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="5"/></svg>
+              Texto humanizado
+            </div>
+            A IA mudou o jogo — e não dá pra ignorar isso. Empresas que ainda resistem estão ficando para trás. Simples assim. A questão não é mais "se" adotar, mas como fazer isso de forma inteligente.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── API KEY ── -->
+  <div class="apikey-section" id="ferramenta">
+    <div class="apikey-card">
+      <div class="apikey-icon">🔑</div>
+      <div class="apikey-info">
+        <strong>Chave da API Anthropic</strong>
+        <small>Obtenha em <a href="https://console.anthropic.com" target="_blank" style="color:var(--gold)">console.anthropic.com</a> · Salva apenas na sessão</small>
+      </div>
+      <div class="apikey-input-wrap">
+        <input class="input-key" type="password" id="api-key" placeholder="sk-ant-api03-..." autocomplete="off"/>
+        <button class="btn-save-key" onclick="saveKey()">Salvar</button>
+      </div>
+      <span class="key-saved" id="key-saved">✓ Chave ativa</span>
+    </div>
+  </div>
+
+  <!-- ── MAIN TOOL ── -->
+  <section class="app-section">
+    <div class="app-header">
+      <div class="section-label">✦ Ferramenta</div>
+      <div class="section-title">Humanizador <em>completo</em></div>
+    </div>
+
+    <!-- Config strip -->
+    <div class="config-strip">
+      <div class="cfg-group">
+        <label class="cfg-label">Tom de Escrita</label>
+        <select class="cfg-select" id="tone">
+          <option value="natural">Natural & Conversacional</option>
+          <option value="formal">Formal & Profissional</option>
+          <option value="casual">Casual & Descontraído</option>
+          <option value="academico">Acadêmico & Técnico</option>
+          <option value="criativo">Criativo & Expressivo</option>
+          <option value="jornalistico">Jornalístico & Direto</option>
+        </select>
+      </div>
+      <div class="cfg-group">
+        <label class="cfg-label">Nível de Humanização</label>
+        <select class="cfg-select" id="level">
+          <option value="leve">Leve — ajustes sutis</option>
+          <option value="moderado" selected>Moderado — equilibrado</option>
+          <option value="intenso">Intenso — transformação total</option>
+        </select>
+      </div>
+      <div class="cfg-group">
+        <label class="cfg-label">Idioma de Saída</label>
+        <select class="cfg-select" id="lang">
+          <option value="portugues">🇧🇷 Português</option>
+          <option value="ingles">🇺🇸 English</option>
+          <option value="espanhol">🇪🇸 Español</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Panels -->
+    <div class="panels-wrap">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-tag p-tag-in">
+            <div class="panel-tag-dot"></div>
+            Texto de IA (entrada)
+          </div>
+          <span class="panel-char" id="in-count">0 caracteres</span>
+        </div>
+        <textarea class="textarea" id="input-text"
+          placeholder="Cole aqui o texto gerado por IA que deseja humanizar...&#10;&#10;Pode ser qualquer tamanho — parágrafos, artigos, emails, relatórios..."></textarea>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-tag p-tag-out">
+            <div class="panel-tag-dot"></div>
+            Texto humanizado (saída)
+          </div>
+          <span class="panel-char" id="out-count">0 caracteres</span>
+        </div>
+        <textarea class="textarea" id="output-text" readonly
+          placeholder="O texto humanizado aparecerá aqui..."></textarea>
+      </div>
+    </div>
+
+    <!-- Action bar -->
+    <div class="action-bar">
+      <button class="btn btn-run" id="run-btn" onclick="runHumanize()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Humanizar
+      </button>
+      <button class="btn btn-outline" onclick="clearAll()">Limpar</button>
+      <button class="btn btn-teal" id="copy-btn" style="display:none" onclick="copyResult()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copiar resultado
+      </button>
+      <span class="humanized-badge" id="done-badge">✓ Humanizado</span>
+
+      <div class="bar-stats" id="bar-stats">
+        <div class="bstat">
+          <div class="bstat-val" id="stat-words">—</div>
+          <div class="bstat-lbl">Palavras</div>
+        </div>
+        <div class="bstat">
+          <div class="bstat-val" id="stat-change">—</div>
+          <div class="bstat-lbl">Variação</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FEATURES ── -->
+  <section class="features-section" id="funcionalidades">
+    <div class="features-inner">
+      <div class="features-head">
+        <div>
+          <div class="section-label">✦ Funcionalidades</div>
+          <div class="section-title">Tudo que você<br><em>precisa</em></div>
+        </div>
+        <p class="section-sub">
+          Desenvolvido com as mais avançadas técnicas de processamento de linguagem natural para garantir que seu texto soe genuinamente humano em qualquer contexto.
+        </p>
+      </div>
+      <div class="features-grid">
+        <div class="feat-card">
+          <div class="feat-icon">🧬</div>
+          <h3>Imperfeições naturais</h3>
+          <p>Adiciona variações orgânicas de ritmo, coloquialismos e estruturas irregulares que tornam o texto indistinguível do humano.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🎭</div>
+          <h3>6 tons de escrita</h3>
+          <p>Natural, formal, casual, acadêmico, criativo ou jornalístico — cada um com nuances únicas adaptadas ao contexto.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">⚡</div>
+          <h3>Velocidade real</h3>
+          <p>Resultados em segundos graças ao Claude Sonnet 4 — um dos modelos de linguagem mais avançados disponíveis.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🌍</div>
+          <h3>Multilíngue</h3>
+          <p>Suporte nativo para português, inglês e espanhol, com adaptações culturais e idiomáticas específicas para cada idioma.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🔒</div>
+          <h3>100% privado</h3>
+          <p>Nenhum dado é armazenado. Sua chave API fica apenas na memória da sessão e o texto vai direto para a API da Anthropic.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🎛️</div>
+          <h3>Controle total</h3>
+          <p>Três níveis de intensidade — de ajustes sutis até transformação completa. Você escolhe quanto quer mudar o texto.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HOW IT WORKS ── -->
+  <section class="how-section" id="como-funciona">
+    <div class="how-inner">
+      <div class="how-head">
+        <div class="section-label">✦ Processo</div>
+        <div class="section-title">Como <em>funciona</em></div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h4>Cole o texto</h4>
+          <p>Insira qualquer texto gerado por IA — artigo, email, relatório ou qualquer outro conteúdo.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h4>Configure</h4>
+          <p>Escolha o tom, o nível de humanização e o idioma de saída de acordo com sua necessidade.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h4>Humanize</h4>
+          <p>O Claude analisa padrões de IA e reescreve o texto com voz humana autêntica e natural.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h4>Use!</h4>
+          <p>Copie o resultado e use onde precisar — ninguém vai notar que começou como texto de IA.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FAQ ── -->
+  <section class="faq-section" id="faq">
+    <div class="faq-inner">
+      <div class="faq-head">
+        <div class="section-label">✦ Dúvidas</div>
+        <div class="section-title">Perguntas <em>frequentes</em></div>
+      </div>
+      <div class="faq-list" id="faq-list">
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            <span>Preciso de uma conta da Anthropic?</span>
+            <div class="faq-arrow">▾</div>
+          </div>
+          <div class="faq-a">Sim, você precisa de uma chave de API da Anthropic para usar o HumanAI. Você pode criar uma conta gratuita em console.anthropic.com e obter uma chave API. Os primeiros créditos são gratuitos e suficientes para muitas humanizações.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            <span>Meus textos ficam salvos em algum servidor?</span>
+            <div class="faq-arrow">▾</div>
+          </div>
+          <div class="faq-a">Não. O HumanAI é 100% client-side. Seus textos são enviados diretamente para a API da Anthropic através de uma função serverless segura. Nenhum dado é armazenado em banco de dados ou servidor nosso.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            <span>Qual a diferença entre os níveis de humanização?</span>
+            <div class="faq-arrow">▾</div>
+          </div>
+          <div class="faq-a"><strong>Leve:</strong> pequenos ajustes — substitui palavras-gatilho de IA e suaviza estruturas artificiais, mantendo o texto muito próximo do original. <strong>Moderado:</strong> reescreve parágrafos para soar mais natural, equilibrando fidelidade e humanidade. <strong>Intenso:</strong> transformação completa — reescreve do zero mantendo apenas as ideias centrais, com voz humana autêntica.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            <span>O texto humanizado passa em detectores de IA?</span>
+            <div class="faq-arrow">▾</div>
+          </div>
+          <div class="faq-a">Com o nível "Intenso", os resultados costumam passar na maioria dos detectores como GPTZero, Turnitin e similares. Porém, nenhuma ferramenta garante 100% de eficácia — os detectores evoluem constantemente. Para melhores resultados, revise manualmente e adicione sua perspectiva pessoal.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            <span>Existe um limite de tamanho de texto?</span>
+            <div class="faq-arrow">▾</div>
+          </div>
+          <div class="faq-a">O limite é de 4096 tokens de saída (aproximadamente 3.000–4.000 palavras). Para textos maiores, recomendamos dividir em partes e humanizar cada uma separadamente.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            <span>Posso fazer deploy do meu próprio HumanAI?</span>
+            <div class="faq-arrow">▾</div>
+          </div>
+          <div class="faq-a">Sim! O projeto foi desenvolvido para ser facilmente hospedado no Netlify. Baixe os arquivos, suba para o GitHub e conecte ao Netlify — em minutos você tem sua própria instância rodando.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-logo">Human<span>AI</span></div>
+    <div class="footer-links">
+      <a href="#ferramenta">Ferramenta</a>
+      <a href="#funcionalidades">Funcionalidades</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://console.anthropic.com" target="_blank">API Anthropic</a>
+    </div>
+    <div class="footer-copy">© 2025 HumanAI · Feito com Claude AI</div>
+  </footer>
+
+</div><!-- /site -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════
+   API KEY
+══════════════════════════════════ */
+function saveKey() {
+  const k = document.getElementById('api-key').value.trim();
+  if (!k.startsWith('sk-ant-')) {
+    showToast('⚠️ Chave inválida. Deve começar com sk-ant-', 'error');
+    return;
+  }
+  sessionStorage.setItem('hmai_key', k);
+  document.getElementById('key-saved').classList.add('show');
+  showToast('🔑 Chave salva com sucesso!', 'success');
+}
+
+function getKey() { return sessionStorage.getItem('hmai_key') || ''; }
+
+window.addEventListener('load', () => {
+  const k = getKey();
+  if (k) {
+    document.getElementById('api-key').value = k;
+    document.getElementById('key-saved').classList.add('show');
+  }
+});
+
+/* ══════════════════════════════════
+   CHARACTER COUNTERS
+══════════════════════════════════ */
+const inputEl  = document.getElementById('input-text');
+const outputEl = document.getElementById('output-text');
+
+inputEl.addEventListener('input', () => {
+  document.getElementById('in-count').textContent = inputEl.value.length.toLocaleString('pt-BR') + ' caracteres';
+});
+
+/* ══════════════════════════════════
+   HUMANIZE
+══════════════════════════════════ */
+async function runHumanize() {
+  const text = inputEl.value.trim();
+  if (!text) { showToast('⚠️ Cole um texto antes de continuar.', 'error'); return; }
+
+  const apiKey = getKey();
+  if (!apiKey) { showToast('🔑 Insira sua chave da API primeiro.', 'error'); return; }
+
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Humanizando...';
+  outputEl.value = '';
+  hideDone();
+
+  try {
+    const res = await fetch('/.netlify/functions/humanize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey },
+      body: JSON.stringify({
+        text,
+        tone:  document.getElementById('tone').value,
+        level: document.getElementById('level').value,
+        lang:  document.getElementById('lang').value,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Erro desconhecido');
+
+    const result = data.result || '';
+    outputEl.value = result;
+
+    // Stats
+    const inW  = text.split(/\s+/).filter(Boolean).length;
+    const outW = result.split(/\s+/).filter(Boolean).length;
+    const diff = inW > 0 ? Math.round(((outW - inW) / inW) * 100) : 0;
+
+    document.getElementById('out-count').textContent = result.length.toLocaleString('pt-BR') + ' caracteres';
+    document.getElementById('stat-words').textContent  = outW.toLocaleString('pt-BR');
+    document.getElementById('stat-change').textContent = (diff >= 0 ? '+' : '') + diff + '%';
+
+    document.getElementById('bar-stats').classList.add('show');
+    document.getElementById('copy-btn').style.display = 'inline-flex';
+    document.getElementById('done-badge').classList.add('show');
+
+    showToast('✅ Texto humanizado com sucesso!', 'success');
+
+  } catch (err) {
+    outputEl.value = '⚠️ Erro: ' + err.message + '\n\nVerifique:\n• Sua chave API está correta\n• A função serverless está ativa no Netlify';
+    showToast('❌ ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Humanizar';
+  }
+}
+
+function clearAll() {
+  inputEl.value  = '';
+  outputEl.value = '';
+  document.getElementById('in-count').textContent  = '0 caracteres';
+  document.getElementById('out-count').textContent = '0 caracteres';
+  hideDone();
+}
+
+function hideDone() {
+  document.getElementById('bar-stats').classList.remove('show');
+  document.getElementById('copy-btn').style.display = 'none';
+  document.getElementById('done-badge').classList.remove('show');
+}
+
+function copyResult() {
+  const t = outputEl.value;
+  if (!t) return;
+  navigator.clipboard.writeText(t).then(() => showToast('📋 Copiado!', 'success'));
+}
+
+/* ══════════════════════════════════
+   FAQ
+══════════════════════════════════ */
+function toggleFaq(el) {
+  const item = el.closest('.faq-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+/* ══════════════════════════════════
+   TOAST
+══════════════════════════════════ */
+let toastTimer;
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' toast-' + type : '');
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ══════════════════════════════════
+   SMOOTH SCROLL for nav links
+══════════════════════════════════ */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+</script>
+</body>
+</html>
